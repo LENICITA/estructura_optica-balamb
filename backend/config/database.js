@@ -18,7 +18,7 @@ const dbName = process.env.NODE_ENV === 'test' ? 'opticamdb_test' : process.env.
 // Si por alguna razón sigue vacío, forzamos 'opticamdb' (solo para que no falle)
 const finalDbName = dbName || 'opticamdb';
 
-console.log(`📡 Conectando a la base de datos: ${finalDbName}`); // Esto te ayudará a ver si lo lee bien
+console.log(`Conectando a la base de datos: ${finalDbName}`); 
 
 const sequelize = new Sequelize(
   finalDbName, // Usamos la variable asegurada
