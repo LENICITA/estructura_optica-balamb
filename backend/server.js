@@ -79,4 +79,17 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Arrancar el servidor
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, async () => {
+    try {
+      await sequelize.authenticate();
+      console.log(`Conectando a la base de datos: ${process.env.DB_NAME || 'opticamdb'}`);
+      console.log(`Servidor corriendo en el puerto ${PORT}`);
+    } catch (error) {
+      console.error('Error al conectar a la base de datos:', error);
+    }
+  });
+}
+
 export default app;
