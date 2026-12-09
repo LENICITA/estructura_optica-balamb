@@ -117,6 +117,20 @@ const DistribucionModelo = {
     return distribucion;
   },
 
+  contarAsignacionesDelDia: async (id_usuario, inicioDia, finDia) => {
+    return await Distribucion.count({
+      where: {
+        id_usuario,
+        fecha_asignacion: {
+          [Op.between]: [inicioDia, finDia]
+        },
+        estado: {
+          [Op.ne]: 'CANCELADO'
+        }
+      }
+    });
+  },
+
   // Obtener todas las distribuciones (admin)
   obtenerTodas: async () => {
   const distribuciones = await sequelize.query(

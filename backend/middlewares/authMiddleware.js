@@ -4,13 +4,10 @@ import { Usuario, Role } from '../models/relaciones.js';
 
 export const authMiddleware = async (req, res, next) => {
     try {
-        console.log('Headers recibidos:', req.headers);
-        
-        const authHeader = req.headers.authorization;
-        console.log('authHeader:', authHeader);
+
+const authHeader = req.headers.authorization; 
         
         if (!authHeader) {
-            console.log('No hay header Authorization');
             return res.status(401).json({
                 success: false,
                 message: 'No se proporcionó token de autenticación'
@@ -18,18 +15,15 @@ export const authMiddleware = async (req, res, next) => {
         }
 
         if (!authHeader.startsWith('Bearer ')) {
-            console.log('Header no empieza con Bearer');
             return res.status(401).json({
                 success: false,
                 message: 'Formato de token inválido. Debe ser: Bearer <token>'
             });
         }
 
-        const token = authHeader.split(' ')[1];
-        console.log('Token extraído:', token ? token.substring(0, 30) + '...' : 'No token');
+                const token = authHeader.split(' ')[1];
 
         if (!token || token === 'null' || token === 'undefined' || token === '') {
-            console.log('Token vacío o inválido');
             return res.status(401).json({
                 success: false,
                 message: 'Token inválido'
@@ -37,7 +31,6 @@ export const authMiddleware = async (req, res, next) => {
         }
 
         if (!process.env.JWT_SECRET) {
-            console.error('JWT_SECRET no está definido en .env');
             return res.status(500).json({
                 success: false,
                 message: 'Error de configuración del servidor'
@@ -47,10 +40,7 @@ export const authMiddleware = async (req, res, next) => {
         let decoded;
         try {
             decoded = jwt.verify(token, process.env.JWT_SECRET);
-            console.log('Token decodificado:', decoded);
         } catch (jwtError) {
-            console.error('Error al verificar token:', jwtError.message);
-            
             if (jwtError.name === 'TokenExpiredError') {
                 return res.status(401).json({
                     success: false,
@@ -69,7 +59,6 @@ export const authMiddleware = async (req, res, next) => {
         }
 
         if (!decoded.id) {
-            console.log('Token no contiene campo "id"');
             return res.status(401).json({
                 success: false,
                 message: 'Token inválido: no contiene ID de usuario'
@@ -86,7 +75,6 @@ export const authMiddleware = async (req, res, next) => {
         });
 
         if (!usuario) {
-            console.log('Usuario no encontrado en BD');
             return res.status(401).json({
                 success: false,
                 message: 'Usuario no encontrado'

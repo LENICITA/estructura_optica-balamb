@@ -28,7 +28,7 @@ const Pago = sequelize.define('Pago', {
   eleccion_pago: {
     type: DataTypes.ENUM('50%', '100%'),
     allowNull: false,
-     validate: {
+    validate: {
       notNull: { msg: 'La elección de pago es requerida' },
       isIn: {
         args: [['50%', '100%']],
@@ -75,6 +75,11 @@ const Pago = sequelize.define('Pago', {
     allowNull: true,
     comment: 'Referencia LNK_xxx que devuelve Bold al crear el link'
   },
+  external_reference: {
+    type: DataTypes.STRING(300),
+    allowNull: true,
+    comment: 'Referencia propia enviada a Bold; regresa en el webhook como data.reference'
+  },
   bold_payment_id: {
     type: DataTypes.STRING(300),
     allowNull: true,
@@ -106,6 +111,7 @@ const PagoModel = {
       monto: data.monto,
       estado: 'Pendiente',
       bold_reference: data.bold_reference || null,
+      external_reference: data.external_reference || null,
       bold_payment_id: data.bold_payment_id || null,
       bold_link: data.bold_link || null
     });
@@ -131,6 +137,26 @@ const PagoModel = {
     return pago;
   },
 
+  /**
+   * Buscar pago por external_reference (usado en el Webhook de Bold)
+   */
+  obtenerPorExternalReference: async (externalReference) => {
+    if (!externalReference) return null;
+    return await Pago.findOne({
+      where: { external_reference: externalReference }
+    });
+  },
+
+  /**
+   * Buscar pago por bold_reference (LNK_xxx) — fallback
+   */
+  obtenerPorBoldReference: async (boldReference) => {
+    if (!boldReference) return null;
+    return await Pago.findOne({
+      where: { bold_reference: boldReference }
+    });
+  },
+
   // ========== BOLD (WEBHOOKS) ==========
 
   /**
@@ -143,7 +169,7 @@ const PagoModel = {
   confirmarPago: async (id_pago) => {
     const pago = await Pago.findByPk(id_pago);
     if (!pago) return false;
-    
+
     // Actualizar estado del pago
     await pago.update({ estado: 'Confirmado' });
 
@@ -155,10 +181,9 @@ const PagoModel = {
 
     if (!pedido) return false;
 
-    // Obtener el total pagado actual
     const totalPagado = await PagoModel.obtenerTotalPagado(pago.id_pedido);
 
-    // Verificar si el pedido ya está completamente pagado
+    // Si ya se completó el total → Pagado
     if (totalPagado >= pedido.total) {
       await sequelize.query(
         'UPDATE PEDIDOS SET estado = "Pagado" WHERE id_pedido = ?',
@@ -167,7 +192,6 @@ const PagoModel = {
       return true;
     }
 
-    // Si no está completamente pagado, determinar el estado según el tipo de pago
     if (pago.eleccion_pago === '100%') {
       if (pago.monto >= pedido.total) {
         await sequelize.query(
@@ -176,7 +200,6 @@ const PagoModel = {
         );
       }
     } else if (pago.eleccion_pago === '50%') {
-      // Verificar si ya tiene un abono del 50% previo (excluyendo el pago actual)
       const [abonosPrevios] = await sequelize.query(
         `SELECT * FROM PAGOS 
          WHERE id_pedido = ? 
@@ -185,12 +208,10 @@ const PagoModel = {
          AND id_pago != ?`,
         { replacements: [pago.id_pedido, pago.id_pago] }
       );
-      
+
       const tieneAbonoPrevio = abonosPrevios && abonosPrevios.length > 0;
 
       if (tieneAbonoPrevio) {
-        // Si ya tenía un abono y este es el segundo pago del 50%
-        // Verificar si ya se completó el pago
         if (totalPagado >= pedido.total) {
           await sequelize.query(
             'UPDATE PEDIDOS SET estado = "Pagado" WHERE id_pedido = ?',
@@ -203,7 +224,6 @@ const PagoModel = {
           );
         }
       } else {
-        // Primer pago del 50% (abono inicial) → Abonado
         await sequelize.query(
           'UPDATE PEDIDOS SET estado = "Abonado" WHERE id_pedido = ?',
           { replacements: [pago.id_pedido] }
@@ -235,7 +255,7 @@ const PagoModel = {
        WHERE id_pedido = ? AND estado = 'Confirmado'`,
       { replacements: [id_pedido], type: sequelize.QueryTypes.SELECT }
     );
-    return parseFloat(result?.total_pagado) || 0;
+    return Number.parseFloat(result?.total_pagado) || 0;
   },
 
   /**

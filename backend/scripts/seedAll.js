@@ -7,16 +7,15 @@ import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
 
-dotenv.config();
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, "../.env"), quiet: true });
 // CONFIGURACIÓN DEL ADMI
 const adminData = {
   nombre_completo: process.env.ADMIN_NOMBRE || "Administrador Sistema",
   telefono: process.env.ADMIN_TELEFONO || "3113578562",
   fecha_nacimiento: process.env.ADMIN_FECHA_NACIMIENTO || "1990-01-01",
-  documento: process.env.ADMIN_DOCUMENTO || 123456789,
+  documento: process.env.ADMIN_DOCUMENTO || 1010857619,
   ciudad: process.env.ADMIN_CIUDAD || "Bogotá",
   direccion: process.env.ADMIN_DIRECCION || "Calle Principal #123",
   email: process.env.ADMIN_EMAIL || "admin@opticam.com",
@@ -30,7 +29,7 @@ const usuariosData = [
     nombre_completo: "María González",
     telefono: "3002345678",
     fecha_nacimiento: "1985-06-20",
-    documento: 2345678901,
+    documento: 1012363754,
     ciudad: "Bogotá",
     direccion: "Carrera 45 #23-12",
     email: "maria@email.com",
@@ -41,7 +40,7 @@ const usuariosData = [
     nombre_completo: "Carlos Rodríguez",
     telefono: "3003456789",
     fecha_nacimiento: "1992-12-10",
-    documento: 3456789012,
+    documento: 1045825716,
     ciudad: "Medellín",
     direccion: "Avenida 5 #12-34",
     email: "carlos@email.com",
@@ -52,7 +51,7 @@ const usuariosData = [
     nombre_completo: "Laura Sánchez",
     telefono: "3006789012",
     fecha_nacimiento: "1991-07-14",
-    documento: 6789012345,
+    documento: 1010416952,
     ciudad: "Cali",
     direccion: "Avenida 3 #78-90",
     email: "laura@email.com",
@@ -63,7 +62,7 @@ const usuariosData = [
     nombre_completo: "Juan Rojas",
     telefono: "3007890123",
     fecha_nacimiento: "1987-09-30",
-    documento: 7890123456,
+    documento: 1045813792,
     ciudad: "Bogotá",
     direccion: "Calle 100 #20-30",
     email: "juan@email.com",
@@ -74,7 +73,7 @@ const usuariosData = [
     nombre_completo: "Patricia Castillo",
     telefono: "3008901234",
     fecha_nacimiento: "1993-11-12",
-    documento: 8901234567,
+    documento: 1456219874,
     ciudad: "Medellín",
     direccion: "Carrera 50 #10-20",
     email: "patricia@email.com",
@@ -85,7 +84,7 @@ const usuariosData = [
     nombre_completo: "Carmen Torres",
     telefono: "3010123456",
     fecha_nacimiento: "1994-02-28",
-    documento: 1234567891,
+    documento: 1369874512,
     ciudad: "Bogotá",
     direccion: "Calle 45 #30-40",
     email: "carmen@email.com",
@@ -97,7 +96,7 @@ const usuariosData = [
     nombre_completo: "Ana Martínez",
     telefono: "3004567890",
     fecha_nacimiento: "1988-08-05",
-    documento: 4567890123,
+    documento: 1010857619,
     ciudad: "Bogotá",
     direccion: "Calle 80 #15-20",
     email: "ana@email.com",
@@ -108,7 +107,7 @@ const usuariosData = [
     nombre_completo: "Luis Pérez",
     telefono: "3005678901",
     fecha_nacimiento: "1995-03-25",
-    documento: 5678901234,
+    documento: 5236987412,
     ciudad: "Medellín",
     direccion: "Carrera 32 #45-67",
     email: "luis@email.com",
@@ -120,7 +119,7 @@ const usuariosData = [
     nombre_completo: "Diego Fernández",
     telefono: "3009012345",
     fecha_nacimiento: "1986-04-18",
-    documento: 9012345678,
+    documento: 1524987563,
     ciudad: "Cali",
     direccion: "Avenida 7 #56-78",
     email: "diego@email.com",
@@ -131,7 +130,7 @@ const usuariosData = [
     nombre_completo: "Roberto Méndez",
     telefono: "3011234567",
     fecha_nacimiento: "1989-07-22",
-    documento: 2345678902,
+    documento: 1632145789,
     ciudad: "Bogotá",
     direccion: "Calle 70 #15-30",
     email: "roberto@email.com",
@@ -142,7 +141,7 @@ const usuariosData = [
     nombre_completo: "Sofía Ramírez",
     telefono: "3012345678",
     fecha_nacimiento: "1990-11-15",
-    documento: 3456789023,
+    documento: 852143659,
     ciudad: "Bogotá",
     direccion: "Calle 85 #10-20",
     email: "sofia@email.com",
@@ -1199,4 +1198,7 @@ const seedAll = async () => {
   }
 };
 // EJECUTA
-seedAll();
+seedAll().catch((error) => {
+  console.error('Error fatal en el seed:', error);
+  process.exit(1);
+});

@@ -1,38 +1,9 @@
 // controllers/chatbotController.js
 import ChatBot from '../models/chatbot.js';
+import manejarErrorValidacion from '../utils/manejarErrores.js';
 
-// HELPER: Manejo centralizado de errores
-const manejarErrorValidacion = (error, res) => {
-  if (error.name === 'SequelizeValidationError') {
-    const mensajes = error.errors.map(e => e.message);
-    return res.status(400).json({
-      success: false,
-      message: mensajes[0],
-      errores: mensajes
-    });
-  }
-
-  if (error.name === 'SequelizeUniqueConstraintError') {
-    return res.status(400).json({
-      success: false,
-      message: 'El valor ya existe en la base de datos'
-    });
-  }
-
-  if (error.name === 'SequelizeForeignKeyConstraintError') {
-    return res.status(400).json({
-      success: false,
-      message: 'Referencia inválida en la base de datos'
-    });
-  }
-
-  console.error('Error interno no controlado:', error);
-  return res.status(500).json({
-    success: false,
-    message: 'Error interno del servidor',
-    error: process.env.NODE_ENV === 'development' ? error.message : undefined
-  });
-};
+const error400 = (res, message) =>
+  res.status(400).json({ success: false, message });
 
 // CONSTANTES
 const MENSAJE_MAX_LENGTH = 300;
@@ -44,26 +15,17 @@ export const enviarMensaje = (req, res) => {
 
     // 1. Validar que venga el mensaje
     if (!mensaje) {
-      return res.status(400).json({
-        success: false,
-        message: 'Debes enviar un mensaje'
-      });
+      return error400(res, 'Debes enviar un mensaje');
     }
 
     // 2. Validar que no sea string vacío
     if (typeof mensaje !== 'string' || mensaje.trim() === '') {
-      return res.status(400).json({
-        success: false,
-        message: 'El mensaje no puede estar vacío'
-      });
+      return error400(res, 'El mensaje no puede estar vacío');
     }
 
     // 3. Validar longitud máxima
     if (mensaje.length > MENSAJE_MAX_LENGTH) {
-      return res.status(400).json({
-        success: false,
-        message: `El mensaje no puede superar los ${MENSAJE_MAX_LENGTH} caracteres`
-      });
+      return error400(res, `El mensaje no puede superar los ${MENSAJE_MAX_LENGTH} caracteres`);
     }
 
     // 4. Detectar intención
@@ -87,7 +49,7 @@ export const enviarMensaje = (req, res) => {
 };
 
 // OBTENER BOTONES RÁPIDOS
-export const getBotones = (req, res) => {
+export const getBotones = (_req, res) => {
   try {
     const botones = [
       { id: 1, label: 'Precios', value: 'precios' },
