@@ -201,6 +201,7 @@ CREATE TABLE PAGOS (
   monto FLOAT NOT NULL,
   estado ENUM('Pendiente', 'Confirmado', 'Rechazado') NOT NULL DEFAULT 'Pendiente',
   bold_reference VARCHAR(300) NULL COMMENT 'Referencia LNK_xxx que devuelve Bold al crear el link',
+  external_reference VARCHAR(300) NULL,
   bold_payment_id VARCHAR(300) NULL COMMENT 'ID del pago que Bold envía en el webhook (PAY_xxx)',
   bold_link VARCHAR(300) NULL COMMENT 'URL completa de Bold a la que redirigir al cliente',
   PRIMARY KEY (id_pago),
